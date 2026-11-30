@@ -1,0 +1,9 @@
+---
+import AiPromptPage from '../components/AiPromptPage.astro';
+
+// Hidden page (not in the navigation, noindex). Reached via QR code: qwer-ai.nl/gemini-gems
+const prompt =
+  'Show me simple steps to set up and use Gems in Gemini efficiently, including adding instructions and uploading files.';
+---
+
+<AiPromptPage tool="Gemini" feature="Gems" prompt={prompt} baseUrl="https://gemini.google.com/app" />

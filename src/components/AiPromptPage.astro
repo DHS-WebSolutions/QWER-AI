@@ -1,0 +1,95 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from './Nav.astro';
+import Footer from './Footer.astro';
+
+// Shared body for the hidden training pages /chatgpt-projects, /gemini-gems and /claude-projects.
+// They are reached via a QR code on the training slide "Set up your own project", never from the site navigation.
+// The button opens the AI with the prompt prefilled (?q=) and also copies the prompt,
+// so trainees can paste it if the prefill does not work (Gemini does not document ?q=).
+
+interface Props {
+  tool: string; // e.g. 'ChatGPT'
+  feature: string; // e.g. 'Projects'
+  prompt: string;
+  baseUrl: string; // the prompt is appended as ?q=<encoded prompt>
+}
+
+const { tool, feature, prompt, baseUrl } = Astro.props;
+const href = `${baseUrl}?q=${encodeURIComponent(prompt)}`;
+const title = `${feature} in ${tool} · QWER`;
+const description = `QWER AI training exercise: set up and use ${feature.toLowerCase()} in ${tool}.`;
+---
+
+<Layout title={title} description={description} lang="en" noindex>
+  <Nav />
+  <main>
+    <section class="bg-paper px-6 pb-20 pt-12 md:pb-28 md:pt-20">
+      <div class="mx-auto max-w-xl">
+        <p class="font-mono text-xs uppercase tracking-[0.25em] text-gray">AI training · Exercise</p>
+        <h1 class="mt-4 font-heading text-4xl font-semibold leading-[1.1] tracking-tight text-ink sm:text-5xl">
+          {feature} in <span class="text-teal">{tool}</span>
+        </h1>
+        <p class="mt-6 max-w-[46ch] font-body text-base text-gray sm:text-lg">
+          Log in to {tool} first. Then tap the button: {tool} opens with this question already filled in. Press enter
+          and follow the steps.
+        </p>
+
+        <div class="mt-10 rounded-2xl border border-charcoal/10 bg-cream p-5 sm:p-8">
+          <p class="font-mono text-xs uppercase tracking-widest text-gray">The question</p>
+          <p id="prompt-text" class="mt-3 font-body text-base leading-relaxed text-ink sm:text-lg">{prompt}</p>
+        </div>
+
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a
+            id="open-ai"
+            href={href}
+            target="_blank"
+            rel="noopener"
+            class="keycap-shadow rounded-lg bg-teal px-7 py-3.5 text-center font-body text-sm font-medium text-white transition-colors hover:bg-teal-dark"
+          >
+            Open {tool} with this question
+          </a>
+          <button
+            id="copy-prompt"
+            type="button"
+            class="rounded-lg border border-charcoal/20 px-7 py-3.5 font-body text-sm font-medium text-ink transition-colors hover:border-charcoal/40"
+          >
+            Copy the question
+          </button>
+        </div>
+
+        <p id="copy-status" class="mt-4 min-h-[1.5em] font-body text-sm text-teal" aria-live="polite"></p>
+
+        <p class="mt-2 font-body text-sm text-gray">
+          Is the question not in {tool}? It is already on your clipboard. Paste it into the message box with Ctrl+V (Cmd+V
+          on a Mac, or press and hold and choose Paste on your phone).
+        </p>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  const promptText = document.querySelector<HTMLElement>('#prompt-text')?.textContent?.trim() ?? '';
+  const status = document.querySelector<HTMLElement>('#copy-status');
+
+  async function copyPrompt(message: string) {
+    try {
+      await navigator.clipboard.writeText(promptText);
+      if (status) status.textContent = message;
+    } catch {
+      // Clipboard not available (old browser or no permission): the prompt is still visible on the page.
+    }
+  }
+
+  // Copy on the way out too, as a fallback when the prefill does not work. The link opens as normal.
+  document.querySelector('#open-ai')?.addEventListener('click', () => {
+    copyPrompt('The question is on your clipboard too.');
+  });
+
+  document.querySelector('#copy-prompt')?.addEventListener('click', () => {
+    copyPrompt('Copied. Paste the question into the message box.');
+  });
+</script>

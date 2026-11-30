@@ -1,0 +1,9 @@
+---
+import AiPromptPage from '../components/AiPromptPage.astro';
+
+// Hidden page (not in the navigation, noindex). Reached via QR code: qwer-ai.nl/claude-projects
+const prompt =
+  'Show me simple steps to set up and use projects in Claude efficiently, including adding instructions and uploading files.';
+---
+
+<AiPromptPage tool="Claude" feature="Projects" prompt={prompt} baseUrl="https://claude.ai/new" />
